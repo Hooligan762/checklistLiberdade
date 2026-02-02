@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📋 Dashboard - Check-up Tecnológico NSI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #06b6d4;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--light-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .date, .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            font-size: 0.95rem;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: var(--light-bg);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 5px solid;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-success { border-color: var(--success-color); }
+        .card-info { border-color: var(--info-color); }
+        .card-warning { border-color: var(--warning-color); }
+        .card-primary { border-color: var(--primary-color); }
+
+        .card-icon {
+            font-size: 3rem;
+            opacity: 0.8;
+        }
+
+        .card-content h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .card-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 15px;
+            padding: 20px 30px;
+            background: white;
+            border-bottom: 2px solid var(--border-color);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 12px 24px;
+            border: 2px solid var(--border-color);
+            background: white;
+            color: var(--text-primary);
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--light-bg);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Dashboard Sections */
+        .dashboard-section {
+            padding: 30px;
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: var(--text-primary);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .chart-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .toggle-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border-color);
+            background: white;
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: var(--light-bg);
+        }
+
+        .toggle-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr {
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background-color: var(--light-bg);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-ok {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .status-warning {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+
+        .status-danger {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-box h3 {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark-bg);
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .footer p {
+            margin: 5px 0;
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 0.85rem;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard-section {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📋 Relatório Geral de Check-up – Área Tecnológica (NSI)</h1>
+            <div class="header-info">
+                <span class="date" id="currentDate"></span>
+                <span class="status-badge">Liberdade Una</span>
+            </div>
+        </header>
+
+        <!-- Cards de Resumo -->
+        <section class="summary-cards">
+            <div class="card card-success">
+                <div class="card-icon">✅</div>
+                <div class="card-content">
+                    <h3>Status Geral</h3>
+                    <p class="card-value" id="statusGeral">100%</p>
+                    <p class="card-label">Funcionando</p>
+                </div>
+            </div>
+
+            <div class="card card-info">
+                <div class="card-icon">🔬</div>
+                <div class="card-content">
+                    <h3>Laboratórios</h3>
+                    <p class="card-value" id="totalLabs">2</p>
+                    <p class="card-label">OK</p>
+                </div>
+            </div>
+
+            <div class="card card-warning">
+                <div class="card-icon">🏫</div>
+                <div class="card-content">
+                    <h3>Salas de Aula</h3>
+                    <p class="card-value" id="totalSalas">13</p>
+                    <p class="card-label">OK</p>
+                </div>
+            </div>
+
+            <div class="card card-primary">
+                <div class="card-icon">🧑‍💼</div>
+                <div class="card-content">
+                    <h3>Setores Admin</h3>
+                    <p class="card-value" id="totalSetores">2</p>
+                    <p class="card-label">OK</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filtros -->
+        <section class="filters">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="laboratorios">🔬 Laboratórios</button>
+            <button class="filter-btn" data-filter="salas">🏫 Salas de Aula</button>
+            <button class="filter-btn" data-filter="setores">🧑‍💼 Setores Administrativos</button>
+        </section>
+
+        <!-- Dashboard de Laboratórios -->
+        <section class="dashboard-section" data-section="laboratorios">
+            <div class="section-header">
+                <h2>🔬 Laboratórios (NSI)</h2>
+                <div class="chart-toggle">
+                    <button class="toggle-btn active" data-view="table">📊 Tabela</button>
+                    <button class="toggle-btn" data-view="chart">📈 Gráfico</button>
+                </div>
+            </div>
+            
+            <div class="table-container" id="labsTable">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Laboratório</th>
+                            <th>Computadores</th>
+                            <th>Projetor</th>
+                            <th>Internet</th>
+                            <th>Tomadas</th>
+                            <th>Cabeamento</th>
+                            <th>Observações</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="labsTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="chart-container hidden" id="labsChart">
+                <canvas id="labsChartCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- Dashboard de Salas de Aula -->
+        <section class="dashboard-section" data-section="salas">
+            <div class="section-header">
+                <h2>🏫 Salas de Aula (NSI)</h2>
+                <p class="subtitle">Apenas verificação tecnológica</p>
+                <div class="chart-toggle">
+                    <button class="toggle-btn active" data-view="table">📊 Tabela</button>
+                    <button class="toggle-btn" data-view="chart">📈 Gráfico</button>
+                </div>
+            </div>
+            
+            <div class="table-container" id="salasTable">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sala</th>
+                            <th>Projetor/TV</th>
+                            <th>Internet</th>
+                            <th>Tomadas</th>
+                            <th>Cabeamento</th>
+                            <th>Observações</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salasTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="chart-container hidden" id="salasChart">
+                <canvas id="salasChartCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- Dashboard de Setores Administrativos -->
+        <section class="dashboard-section" data-section="setores">
+            <div class="section-header">
+                <h2>🧑‍💼 Setores Administrativos (NSI)</h2>
+                <div class="chart-toggle">
+                    <button class="toggle-btn active" data-view="table">📊 Tabela</button>
+                    <button class="toggle-btn" data-view="chart">📈 Gráfico</button>
+                </div>
+            </div>
+            
+            <div class="table-container" id="setoresTable">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Setor</th>
+                            <th>Computadores</th>
+                            <th>Internet</th>
+                            <th>Impressora</th>
+                            <th>Tomadas</th>
+                            <th>Cabeamento</th>
+                            <th>Observações</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="setoresTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="chart-container hidden" id="setoresChart">
+                <canvas id="setoresChartCanvas"></canvas>
+            </div>
+        </section>
+
+        <!-- Gráfico de Status Geral -->
+        <section class="dashboard-section">
+            <div class="section-header">
+                <h2>📊 Visão Geral de Status</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h3>Status por Categoria</h3>
+                    <canvas id="statusPieChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>Equipamentos Funcionando</h3>
+                    <canvas id="equipamentosBarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>© 2024 NSI - Núcleo de Suporte à Informática | Liberdade Una</p>
+            <p>Última atualização: <span id="lastUpdate"></span></p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Dados extraídos da planilha
+        const data = {
+            laboratorios: [
+                {
+                    laboratorio: 101,
+                    computadores: 'Funcionando',
+                    projetor: 'Funcionando',
+                    internet: 'Funcionando',
+                    tomadas: 'OK',
+                    cabeamento: 'OK',
+                    observacoes: 'Sem irregularidades',
+                    status: 'OK'
+                },
+                {
+                    laboratorio: 301,
+                    computadores: 'Funcionando',
+                    projetor: 'Funcionando',
+                    internet: 'Funcionando',
+                    tomadas: 'OK',
+                    cabeamento: 'OK',
+                    observacoes: 'Sem irregularidades',
+                    status: 'OK'
+                }
+            ],
+            
+            salas: [
+                { sala: 5, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 6, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 7, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 8, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 9, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 12, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 13, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 103, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 201, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 202, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 203, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 204, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' },
+                { sala: 304, projetorTv: 'Funcionando', internet: 'Funcionando', tomadas: 'OK', cabeamento: 'OK', observacoes: 'Sem pendências', status: 'OK' }
+            ],
+            
+            setores: [
+                {
+                    setor: 'Coordenação',
+                    computadores: 'Funcionando',
+                    internet: 'Funcionando',
+                    impressora: 'Funcionando',
+                    tomadas: 'OK',
+                    cabeamento: 'OK',
+                    observacoes: 'Sem pendências',
+                    status: 'OK'
+                },
+                {
+                    setor: 'Sala dos Professores',
+                    computadores: 'Funcionando',
+                    internet: 'Funcionando',
+                    impressora: 'Funcionando',
+                    tomadas: 'OK',
+                    cabeamento: 'OK',
+                    observacoes: 'Sem pendências',
+                    status: 'OK'
+                }
+            ]
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDashboard();
+            setupFilters();
+            setupChartToggles();
+            renderAllData();
+            createCharts();
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+        });
+
+        function initializeDashboard() {
+            updateSummaryCards();
+        }
+
+        function updateSummaryCards() {
+            const totalLabs = data.laboratorios.length;
+            const totalSalas = data.salas.length;
+            const totalSetores = data.setores.length;
+            const total = totalLabs + totalSalas + totalSetores;
+            
+            document.getElementById('totalLabs').textContent = totalLabs;
+            document.getElementById('totalSalas').textContent = totalSalas;
+            document.getElementById('totalSetores').textContent = totalSetores;
+            
+            let okCount = 0;
+            okCount += data.laboratorios.filter(l => l.status === 'OK').length;
+            okCount += data.salas.filter(s => s.status === 'OK').length;
+            okCount += data.setores.filter(s => s.status === 'OK').length;
+            
+            const percentage = Math.round((okCount / total) * 100);
+            document.getElementById('statusGeral').textContent = `${percentage}%`;
+        }
+
+        function setupFilters() {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const filter = btn.getAttribute('data-filter');
+                    filterSections(filter);
+                });
+            });
+        }
+
+        function filterSections(filter) {
+            const sections = document.querySelectorAll('.dashboard-section');
+            
+            sections.forEach(section => {
+                const sectionType = section.getAttribute('data-section');
+                
+                if (filter === 'all') {
+                    section.style.display = 'block';
+                } else if (sectionType === filter) {
+                    section.style.display = 'block';
+                } else if (sectionType === null) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        function setupChartToggles() {
+            const toggleButtons = document.querySelectorAll('.toggle-btn');
+            
+            toggleButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const parent = btn.closest('.section-header');
+                    const section = parent.closest('.dashboard-section');
+                    const view = btn.getAttribute('data-view');
+                    
+                    parent.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    const tableContainer = section.querySelector('.table-container');
+                    const chartContainer = section.querySelector('.chart-container');
+                    
+                    if (view === 'table') {
+                        tableContainer?.classList.remove('hidden');
+                        chartContainer?.classList.add('hidden');
+                    } else {
+                        tableContainer?.classList.add('hidden');
+                        chartContainer?.classList.remove('hidden');
+                    }
+                });
+            });
+        }
+
+        function renderAllData() {
+            renderLaboratorios();
+            renderSalas();
+            renderSetores();
+        }
+
+        function renderLaboratorios() {
+            const tbody = document.getElementById('labsTableBody');
+            tbody.innerHTML = '';
+            
+            data.laboratorios.forEach(lab => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>Lab ${lab.laboratorio}</strong></td>
+                    <td>${getStatusBadge(lab.computadores)}</td>
+                    <td>${getStatusBadge(lab.projetor)}</td>
+                    <td>${getStatusBadge(lab.internet)}</td>
+                    <td>${getStatusBadge(lab.tomadas)}</td>
+                    <td>${getStatusBadge(lab.cabeamento)}</td>
+                    <td>${lab.observacoes}</td>
+                    <td><span class="status-ok">✅ ${lab.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderSalas() {
+            const tbody = document.getElementById('salasTableBody');
+            tbody.innerHTML = '';
+            
+            data.salas.forEach(sala => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>Sala ${sala.sala}</strong></td>
+                    <td>${getStatusBadge(sala.projetorTv)}</td>
+                    <td>${getStatusBadge(sala.internet)}</td>
+                    <td>${getStatusBadge(sala.tomadas)}</td>
+                    <td>${getStatusBadge(sala.cabeamento)}</td>
+                    <td>${sala.observacoes}</td>
+                    <td><span class="status-ok">✅ ${sala.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderSetores() {
+            const tbody = document.getElementById('setoresTableBody');
+            tbody.innerHTML = '';
+            
+            data.setores.forEach(setor => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${setor.setor}</strong></td>
+                    <td>${getStatusBadge(setor.computadores)}</td>
+                    <td>${getStatusBadge(setor.internet)}</td>
+                    <td>${getStatusBadge(setor.impressora)}</td>
+                    <td>${getStatusBadge(setor.tomadas)}</td>
+                    <td>${getStatusBadge(setor.cabeamento)}</td>
+                    <td>${setor.observacoes}</td>
+                    <td><span class="status-ok">✅ ${setor.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Funcionando' || status === 'OK') {
+                return `<span class="badge badge-success">${status}</span>`;
+            } else if (status.includes('Atenção')) {
+                return `<span class="badge badge-warning">${status}</span>`;
+            } else if (status.includes('Problema') || status.includes('Não')) {
+                return `<span class="badge badge-danger">${status}</span>`;
+            }
+            return status;
+        }
+
+        function createCharts() {
+            createStatusPieChart();
+            createEquipamentosBarChart();
+        }
+
+        function createStatusPieChart() {
+            const ctx = document.getElementById('statusPieChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Laboratórios', 'Salas de Aula', 'Setores Admin.'],
+                    datasets: [{
+                        data: [
+                            data.laboratorios.length,
+                            data.salas.length,
+                            data.setores.length
+                        ],
+                        backgroundColor: [
+                            '#06b6d4',
+                            '#f59e0b',
+                            '#2563eb'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createEquipamentosBarChart() {
+            const ctx = document.getElementById('equipamentosBarChart').getContext('2d');
+            
+            const equipamentos = {
+                'Computadores': 0,
+                'Projetores/TV': 0,
+                'Internet': 0,
+                'Impressoras': 0
+            };
+            
+            data.laboratorios.forEach(lab => {
+                if (lab.computadores === 'Funcionando') equipamentos['Computadores']++;
+                if (lab.projetor === 'Funcionando') equipamentos['Projetores/TV']++;
+                if (lab.internet === 'Funcionando') equipamentos['Internet']++;
+            });
+            
+            data.salas.forEach(sala => {
+                if (sala.projetorTv === 'Funcionando') equipamentos['Projetores/TV']++;
+                if (sala.internet === 'Funcionando') equipamentos['Internet']++;
+            });
+            
+            data.setores.forEach(setor => {
+                if (setor.computadores === 'Funcionando') equipamentos['Computadores']++;
+                if (setor.internet === 'Funcionando') equipamentos['Internet']++;
+                if (setor.impressora === 'Funcionando') equipamentos['Impressoras']++;
+            });
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(equipamentos),
+                    datasets: [{
+                        label: 'Equipamentos Funcionando',
+                        data: Object.values(equipamentos),
+                        backgroundColor: [
+                            'rgba(37, 99, 235, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(6, 182, 212, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(37, 99, 235, 1)',
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(245, 158, 11, 1)',
+                            'rgba(6, 182, 212, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.parsed.y} equipamentos OK`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            
+            const dateStr = now.toLocaleDateString('pt-BR', options);
+            document.getElementById('currentDate').textContent = dateStr;
+            document.getElementById('lastUpdate').textContent = now.toLocaleTimeString('pt-BR');
+        }
+    </script>
+</body>
+</html>
